@@ -26,7 +26,6 @@ public sealed class TestHooks
     public static void Initialize()
     {
         // Keep your existing driver initialization here.
-
         Reporting.Configure(ReportingConfiguration.Create()
             .WithReportTitle("Automation Execution Report")
             .WithReportName("report.html")
@@ -45,6 +44,9 @@ The included Reqnroll hook automatically captures test-run, feature, scenario, s
 Reporting.LogInfo("Navigated to login");
 Reporting.LogPass("Login successful");
 Reporting.AddScreenshot("login-failure.png");
+Reporting.LogWarning("");
+Reporting.LogFail("");
+Reporting.LogJson("jsonPayload");
 Reporting.AddAttachment("request.json", "application/json");
 ```
 
@@ -58,6 +60,7 @@ Formatted fragments are opt-in. When enabled, `Reporting.LogFormatted` recognize
 var configuration = ReportingConfiguration.Create()
     .WithFormattedLogMessages(true)
     .WithEmailShareLink(true);
-
+    configuration.GenerateJson = false;
+    Reporting.Configure(configuration);
 Reporting.LogFormatted(LogLevel.Info, "Payment **approved**; [color=#16a34a]confirmed[/color]");
 ```
