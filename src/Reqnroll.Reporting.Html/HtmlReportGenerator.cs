@@ -712,7 +712,7 @@ public sealed class HtmlReportGenerator
                 .Append("\"><strong>").Append(E(log.Message)).Append("</strong><pre><code>");
         if (log.JsonPayload is not null)
         {
-            AppendHighlightedPayload(html, log.JsonPayload, log.PayloadFormat);
+            AppendHighlightedPayload(html, log.JsonPayload, log.PayloadFormat ?? "JSON");
             html.AppendLine("</code></pre></div>");
         }
         else
