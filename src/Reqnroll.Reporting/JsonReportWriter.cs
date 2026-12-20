@@ -7,6 +7,7 @@ public static class JsonReportWriter
 {
     public static async Task WriteAsync(ExecutionReport report, CancellationToken cancellationToken = default)
     {
+        if (!report.Configuration.Enabled) return;
         var directory = Path.GetFullPath(report.Configuration.OutputDirectory);
         Directory.CreateDirectory(directory);
         var jsonName = Path.GetFileNameWithoutExtension(report.Configuration.ReportName) + ".json";

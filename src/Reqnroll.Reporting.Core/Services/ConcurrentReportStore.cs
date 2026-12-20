@@ -19,6 +19,7 @@ public sealed class ConcurrentReportStore : IReportStore
 
     public void StartFeature(string title, string? description, string? filePath, IEnumerable<string>? tags)
     {
+        if (!Configuration.Enabled) return;
         var feature = new FeatureResult { Title = title, Description = description, FilePath = filePath, StartTime = DateTimeOffset.UtcNow };
         if (tags is not null) foreach (var tag in tags) feature.Tags.Add(tag.TrimStart('@'));
         _features.TryAdd(title, feature);
@@ -26,6 +27,7 @@ public sealed class ConcurrentReportStore : IReportStore
 
     public void EndFeature(string title)
     {
+        if (!Configuration.Enabled) return;
         if (!_features.TryGetValue(title, out var feature)) return;
         feature.EndTime = DateTimeOffset.UtcNow;
         feature.Duration = feature.EndTime.Value - feature.StartTime;
@@ -55,12 +57,13 @@ public sealed class ConcurrentReportStore : IReportStore
                     foreach (var category in categories) if (!scenario.Categories.Contains(category)) scenario.Categories.Add(category);
             }
         }
-        _scenarios[scenario.Id] = scenario;
+        if (Configuration.Enabled) _scenarios[scenario.Id] = scenario;
         return scenario;
     }
 
     public void EndScenario(string scenarioId, ScenarioStatus status, Exception? exception)
     {
+        if (!Configuration.Enabled) return;
         if (!_scenarios.TryGetValue(scenarioId, out var scenario)) return;
         lock (scenario.SyncRoot)
         {
@@ -74,12 +77,13 @@ public sealed class ConcurrentReportStore : IReportStore
     public StepResult StartStep(string scenarioId, string keyword, string text)
     {
         var step = new StepResult { Keyword = keyword, Text = text, StartTime = DateTimeOffset.UtcNow };
-        if (_scenarios.TryGetValue(scenarioId, out var scenario)) lock (scenario.SyncRoot) scenario.Steps.Add(step);
+        if (Configuration.Enabled && _scenarios.TryGetValue(scenarioId, out var scenario)) lock (scenario.SyncRoot) scenario.Steps.Add(step);
         return step;
     }
 
     public void EndStep(string scenarioId, string stepId, StepStatus status, Exception? exception)
     {
+        if (!Configuration.Enabled) return;
         if (!_scenarios.TryGetValue(scenarioId, out var scenario)) return;
         lock (scenario.SyncRoot)
         {
@@ -100,6 +104,7 @@ public sealed class ConcurrentReportStore : IReportStore
 
     private void AddLogCore(string scenarioId, LogLevel level, string message, Exception? exception, bool formatted, string? stepId, string? payload, string? payloadFormat)
     {
+        if (!Configuration.Enabled || (stepId is not null && !Configuration.CaptureStepLogs)) return;
         var log = new ReportLog(DateTimeOffset.UtcNow, level, message, exception?.GetType().FullName, exception?.ToString(), formatted, payload)
         {
             PayloadFormat = payloadFormat
@@ -114,6 +119,7 @@ public sealed class ConcurrentReportStore : IReportStore
 
     public void AddAttachment(string scenarioId, string name, string contentType, string filePath, string? stepId = null)
     {
+        if (!Configuration.Enabled || !Configuration.CaptureAttachments) return;
         var attachment = new ReportAttachment(name, contentType, filePath, DateTimeOffset.UtcNow);
         if (!_scenarios.TryGetValue(scenarioId, out var scenario)) return;
         lock (scenario.SyncRoot)

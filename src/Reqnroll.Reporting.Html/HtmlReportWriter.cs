@@ -7,6 +7,7 @@ public sealed class HtmlReportWriter : IReportWriter
 {
     public async Task WriteAsync(ExecutionReport report, CancellationToken cancellationToken = default)
     {
+        if (!report.Configuration.Enabled) return;
         var output = ResolveOutputPath(report.Configuration);
         Directory.CreateDirectory(output.DirectoryName!);
         var html = new HtmlReportGenerator().Generate(report);

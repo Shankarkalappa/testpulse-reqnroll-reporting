@@ -125,7 +125,6 @@ public sealed class ReportingConfiguration
     public bool CaptureAttachments { get; set; } = true;
     public bool CaptureScreenshots { get; set; } = true;
     public bool EnableAnalytics { get; set; } = true;
-    public bool EnableParallelExecution { get; set; } = true;
     public bool GroupScenariosByFeature { get; set; } = true;
     public bool EnableFormattedLogMessages { get; set; }
     public bool EnableEmailShareLink { get; set; } = true;

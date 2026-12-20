@@ -1,6 +1,6 @@
 # Getting Started
 
-Install `TestPulse.Reqnroll.Reporting` and the adapter package for your runner. Configure once before the test run.
+Install `TestPulse.Reqnroll.Reporting`. It works with Reqnroll projects using NUnit, MSTest, xUnit, or TUnit; no runner-specific reporting package is required. Configure once before the test run.
 
 ```csharp
 Reporting.Configure(ReportingConfiguration.Create()
@@ -23,15 +23,21 @@ Feature titles/descriptions/tags, Rule metadata, scenario titles/descriptions/ta
 
 ## Configure and generate reports
 
-Call `Reporting.Configure` once before the first scenario, typically from a Reqnroll `[BeforeTestRun]` hook. The reporting hooks capture scenarios and write HTML and JSON automatically from `[AfterTestRun]`; do not configure separately for every scenario or call the writers manually for the standard integration.
+Call `Reporting.Configure` once before the first scenario, typically from the startup hook you already use to initialize your driver. Put both setup tasks in that one hook; there is no need to create a separate reporting configuration hook. The package's built-in reporting hook captures scenarios and writes HTML and JSON automatically from `[AfterTestRun]`; do not configure separately for every scenario or call the writers manually for the standard integration.
 
 ```csharp
+using Reqnroll;
+using TestPulse.Reqnroll.Reporting;
+using TestPulse.Reqnroll.Reporting.Core.Models;
+
 [Binding]
-public sealed class ReportingConfigurationHook
+public sealed class TestHooks
 {
     [BeforeTestRun]
-    public static void ConfigureReporting()
+    public static void Initialize()
     {
+        // Keep your existing driver initialization here.
+
         Reporting.Configure(ReportingConfiguration.Create()
             .WithReportName("report.html")
             .WithOutputDirectory("TestResults/Reports")
@@ -41,6 +47,38 @@ public sealed class ReportingConfigurationHook
 ```
 
 The output directory is relative to the test process working directory unless an absolute path is configured. Publish that directory as a CI artifact.
+
+## Plain unit tests
+
+Plain test methods can add entries to the same report by opening a scope. Logs, payloads, and attachments written inside the scope are associated with that test. Mark failures explicitly when catching an exception. In a test project without a Reqnroll run, call `WriteReportAsync` once after all tests finish:
+
+```csharp
+using TestPulse.Reqnroll.Reporting;
+using TestPulse.Reqnroll.Reporting.Core.Models;
+
+Reporting.Configure(ReportingConfiguration.Create()
+    .WithReportName("report.html")
+    .WithOutputDirectory("TestResults/Reports"));
+
+using (var test = Reporting.BeginTest("Valid login", suiteName: "Authentication", tags: ["Smoke"]))
+{
+    try
+    {
+        Reporting.LogInfo("Submitting valid credentials");
+        Reporting.LogPayload("Response", responseBody, "application/json");
+        // Run assertions here.
+    }
+    catch (Exception exception)
+    {
+        test.Fail(exception);
+        throw;
+    }
+}
+
+await Reporting.WriteReportAsync();
+```
+
+For mixed Reqnroll and plain tests in one Reqnroll test run, use `BeginTest` for plain test methods and let the built-in Reqnroll `AfterTestRun` hook write the combined report.
 
 ## Request and response payloads
 
