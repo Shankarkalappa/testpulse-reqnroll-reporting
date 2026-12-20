@@ -11,14 +11,14 @@ namespace TestPulse.Reqnroll.Reporting.Hooks;
 [Binding]
 public sealed class ReportingHooks
 {
-    private IReportStore Store => Reporting.Store;
-    private readonly AsyncLocal<ScenarioResult?> _scenario = new();
-    private readonly AsyncLocal<StepResult?> _step = new();
-    private readonly AsyncLocal<string?> _feature = new();
-    private readonly AsyncLocal<KeyValuePair<string, string>[]> _rawExamples = new();
+    private static IReportStore Store => Reporting.Store;
+    private static readonly AsyncLocal<ScenarioResult?> _scenario = new();
+    private static readonly AsyncLocal<StepResult?> _step = new();
+    private static readonly AsyncLocal<string?> _feature = new();
+    private static readonly AsyncLocal<KeyValuePair<string, string>[]> _rawExamples = new();
 
     [AfterTestRun]
-    public async Task AfterTestRunAsync()
+    public static async Task AfterTestRunAsync()
     {
         if (!Store.Configuration.Enabled) return;
         var report = Store.Snapshot();
@@ -32,14 +32,14 @@ public sealed class ReportingHooks
     }
 
     [BeforeFeature]
-    public void BeforeFeature(FeatureInfo featureInfo)
+    public static void BeforeFeature(FeatureInfo featureInfo)
     {
         _feature.Value = featureInfo.Title;
         Store.StartFeature(featureInfo.Title, featureInfo.Description, featureInfo.FolderPath, featureInfo.Tags);
     }
 
     [AfterFeature]
-    public void AfterFeature()
+    public static void AfterFeature()
     {
         if (_feature.Value is not null) Store.EndFeature(_feature.Value);
         _feature.Value = null;
