@@ -5,6 +5,7 @@
     <version>$version$</version>
     <authors>TestPulse</authors>
     <description>Interactive HTML and JSON reporting for Reqnroll BDD and plain unit tests.</description>
+    <tags>TestPulse Reqnroll BDD Gherkin test reporting HTML JSON NUnit MSTest xUnit TUnit .NET automation</tags>
     <license type="expression">MIT</license>
     <projectUrl>https://github.com/Shankarkalappa/testpulse-reqnroll-reporting</projectUrl>
     <readme>README.md</readme>
