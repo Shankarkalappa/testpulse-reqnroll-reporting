@@ -1,6 +1,13 @@
 name: Publish NuGet packages
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: NuGet package version to publish
+        required: true
+        default: 1.0.0
+        type: string
   push:
     tags:
       - 'v*'
@@ -31,7 +38,11 @@ jobs:
       - name: Pack publishable packages
         shell: bash
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${{ inputs.version }}"
+          fi
           mkdir -p artifacts/packages
           dotnet pack src/Reqnroll.Reporting.Core/Reqnroll.Reporting.Core.csproj --configuration Release --no-restore --output artifacts/packages -p:PackageVersion="$version"
           dotnet pack src/Reqnroll.Reporting.Html/Reqnroll.Reporting.Html.csproj --configuration Release --no-restore --output artifacts/packages -p:PackageVersion="$version"
