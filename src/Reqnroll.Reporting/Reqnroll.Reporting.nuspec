@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package>
+  <metadata>
+    <id>TestPulse.Reqnroll.Reporting</id>
+    <version>$version$</version>
+    <authors>TestPulse</authors>
+    <description>Interactive HTML and JSON reporting for Reqnroll BDD and plain unit tests.</description>
+    <license type="expression">MIT</license>
+    <projectUrl>https://github.com/Shankarkalappa/testpulse-reqnroll-reporting</projectUrl>
+    <readme>README.md</readme>
+    <dependencies>
+      <group targetFramework="net10.0">
+        <dependency id="Microsoft.Extensions.DependencyInjection" version="11.0.1" />
+        <dependency id="Reqnroll" version="3.3.4" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="bin/$configuration$/net10.0/Reqnroll.Reporting.dll" target="lib/net10.0" />
+    <file src="../Reqnroll.Reporting.Core/bin/$configuration$/net10.0/Reqnroll.Reporting.Core.dll" target="lib/net10.0" />
+    <file src="../Reqnroll.Reporting.Html/bin/$configuration$/net10.0/Reqnroll.Reporting.Html.dll" target="lib/net10.0" />
+    <file src="../../README.md" target="" />
+  </files>
+</package>
