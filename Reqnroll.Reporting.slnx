@@ -3,8 +3,6 @@
     <Project Path="src/Reqnroll.Reporting.Analytics/Reqnroll.Reporting.Analytics.csproj" />
     <Project Path="src/Reqnroll.Reporting.Core/Reqnroll.Reporting.Core.csproj" />
     <Project Path="src/Reqnroll.Reporting.Html/Reqnroll.Reporting.Html.csproj" />
-    <Project Path="src/Reqnroll.Reporting.MsTest/Reqnroll.Reporting.MsTest.csproj" />
-    <Project Path="src/Reqnroll.Reporting.NUnit/Reqnroll.Reporting.NUnit.csproj" />
     <Project Path="src/Reqnroll.Reporting/Reqnroll.Reporting.csproj" />
   </Folder>
   <Folder Name="/tests/">

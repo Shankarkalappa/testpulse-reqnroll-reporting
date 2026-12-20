@@ -11,27 +11,23 @@ namespace TestPulse.Reqnroll.Reporting.Hooks;
 [Binding]
 public sealed class ReportingHooks
 {
-    private readonly IReportStore _store = Reporting.Store;
+    private IReportStore Store => Reporting.Store;
     private readonly AsyncLocal<ScenarioResult?> _scenario = new();
     private readonly AsyncLocal<StepResult?> _step = new();
     private readonly AsyncLocal<string?> _feature = new();
     private readonly AsyncLocal<KeyValuePair<string, string>[]> _rawExamples = new();
 
-    [BeforeTestRun]
-    public static void BeforeTestRun()
-    {
-    }
-
     [AfterTestRun]
     public async Task AfterTestRunAsync()
     {
-        var report = _store.Snapshot();
-        if (_store.Configuration.GenerateHtml)
+        if (!Store.Configuration.Enabled) return;
+        var report = Store.Snapshot();
+        if (Store.Configuration.GenerateHtml)
         {
             var writer = new HtmlReportWriter();
             await writer.WriteAsync(report);
         }
-        if (_store.Configuration.GenerateJson)
+        if (Store.Configuration.GenerateJson)
             await JsonReportWriter.WriteAsync(report);
     }
 
@@ -39,13 +35,13 @@ public sealed class ReportingHooks
     public void BeforeFeature(FeatureInfo featureInfo)
     {
         _feature.Value = featureInfo.Title;
-        _store.StartFeature(featureInfo.Title, featureInfo.Description, featureInfo.FolderPath, featureInfo.Tags);
+        Store.StartFeature(featureInfo.Title, featureInfo.Description, featureInfo.FolderPath, featureInfo.Tags);
     }
 
     [AfterFeature]
     public void AfterFeature()
     {
-        if (_feature.Value is not null) _store.EndFeature(_feature.Value);
+        if (_feature.Value is not null) Store.EndFeature(_feature.Value);
         _feature.Value = null;
     }
 
@@ -60,12 +56,12 @@ public sealed class ReportingHooks
             .ToArray();
         _rawExamples.Value = rawExampleValues;
         var exampleValues = rawExampleValues.Select(entry =>
-            new KeyValuePair<string, string>(entry.Key, MaskExampleValue(entry.Key, entry.Value, _store.Configuration))).ToArray();
-        _store.StartFeature(featureName, featureContext.FeatureInfo.Description, featureContext.FeatureInfo.FolderPath, featureContext.FeatureInfo.Tags);
-        var scenario = _store.StartScenario(
+            new KeyValuePair<string, string>(entry.Key, MaskExampleValue(entry.Key, entry.Value, Store.Configuration))).ToArray();
+        Store.StartFeature(featureName, featureContext.FeatureInfo.Description, featureContext.FeatureInfo.FolderPath, featureContext.FeatureInfo.Tags);
+        var scenario = Store.StartScenario(
             featureName,
-            MaskExampleText(ExpandExamples(info.Title, rawExampleValues), rawExampleValues, _store.Configuration)!,
-            MaskExampleText(ExpandExamples(info.Description, rawExampleValues), rawExampleValues, _store.Configuration),
+            MaskExampleText(ExpandExamples(info.Title, rawExampleValues), rawExampleValues, Store.Configuration)!,
+            MaskExampleText(ExpandExamples(info.Description, rawExampleValues), rawExampleValues, Store.Configuration),
             info.Tags,
             exampleRow: exampleValues.Length == 0 ? null : string.Join(", ", exampleValues.Select(x => $"{x.Key}={x.Value}")),
             exampleValues: exampleValues);
@@ -92,7 +88,7 @@ public sealed class ReportingHooks
             ScenarioExecutionStatus.Skipped => ScenarioStatus.Skipped,
             _ => ScenarioStatus.Passed
         };
-        _store.EndScenario(_scenario.Value.Id, status, scenarioContext.TestError);
+        Store.EndScenario(_scenario.Value.Id, status, scenarioContext.TestError);
         Reporting.ClearScenario();
         _scenario.Value = null;
         _rawExamples.Value = [];
@@ -115,8 +111,8 @@ public sealed class ReportingHooks
             };
         }
         var rawExamples = _rawExamples.Value ?? [];
-        var expandedText = MaskExampleText(ExpandExamples(info.Text, rawExamples), rawExamples, _store.Configuration) ?? info.Text;
-        _step.Value = _store.StartStep(_scenario.Value.Id, keyword, expandedText);
+        var expandedText = MaskExampleText(ExpandExamples(info.Text, rawExamples), rawExamples, Store.Configuration) ?? info.Text;
+        _step.Value = Store.StartStep(_scenario.Value.Id, keyword, expandedText);
         Reporting.SetStep(_step.Value.Id);
     }
 
@@ -133,7 +129,7 @@ public sealed class ReportingHooks
             ScenarioExecutionStatus.Skipped => StepStatus.Skipped,
             _ => StepStatus.Passed
         };
-        _store.EndStep(_scenario.Value.Id, _step.Value.Id, status,
+        Store.EndStep(_scenario.Value.Id, _step.Value.Id, status,
             scenarioContext.StepContext.StepError ?? scenarioContext.StepContext.TestError);
         _step.Value = null;
         Reporting.ClearStep();

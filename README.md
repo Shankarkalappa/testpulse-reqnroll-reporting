@@ -6,28 +6,37 @@ Production-oriented standalone HTML and JSON reporting for Reqnroll BDD tests on
 
 ```powershell
 dotnet add package TestPulse.Reqnroll.Reporting
-# NUnit
-dotnet add package TestPulse.Reqnroll.Reporting.NUnit
-# MSTest
-dotnet add package TestPulse.Reqnroll.Reporting.MsTest
 ```
+
+The same reporting package works with Reqnroll projects using NUnit, MSTest, xUnit, or TUnit. Your test project still needs its normal Reqnroll runner and framework packages; no separate reporting adapter package is needed.
 
 ## Minimal setup
 
-Configure the shared reporting store in test assembly startup:
+Add the reporting configuration to the startup hook you already use for your test setup. If that hook initializes the WebDriver, configure reporting there too; you do not need a second hook class. The package's built-in reporting hook captures scenarios and writes the report when the run finishes.
 
 ```csharp
+using Reqnroll;
 using TestPulse.Reqnroll.Reporting;
 using TestPulse.Reqnroll.Reporting.Core.Models;
 
-Reporting.Configure(ReportingConfiguration.Create()
-    .WithReportTitle("Automation Execution Report")
-    .WithReportName("report.html")
-    .WithOutputDirectory("TestResults/BDDReport")
-    .WithOverwriteExistingReport(true)
-    .WithEnvironment("QA")
-    .WithTheme("Dark")
-    .WithAnalytics(true));
+[Binding]
+public sealed class TestHooks
+{
+    [BeforeTestRun]
+    public static void Initialize()
+    {
+        // Keep your existing driver initialization here.
+
+        Reporting.Configure(ReportingConfiguration.Create()
+            .WithReportTitle("Automation Execution Report")
+            .WithReportName("report.html")
+            .WithOutputDirectory("TestResults/BDDReport")
+            .WithOverwriteExistingReport(true)
+            .WithEnvironment("QA")
+            .WithTheme("Dark")
+            .WithAnalytics(true));
+    }
+}
 ```
 
 The included Reqnroll hook automatically captures test-run, feature, scenario, step, and exception lifecycle events.

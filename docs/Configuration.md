@@ -6,6 +6,8 @@ When `OverwriteExistingReport` is true, `report.html` is overwritten. When false
 
 The default output directory is `TestResults/BDDReport`, and the default HTML name is `report.html`.
 
+Set `Enabled` to `false` to disable report collection and output. `GenerateHtml` and `GenerateJson` independently control which files are written. `CaptureStepLogs` disables logs and payloads attached to a step; scenario-level logs remain available. `CaptureAttachments` disables all attachments, while `CaptureScreenshots` controls calls to `Reporting.AddScreenshot`. `EnableAnalytics` removes the Analytics tab and its overview panel. The library handles concurrent scenarios within one process; test-runner parallel scheduling is controlled by the runner, not by reporting configuration.
+
 Sharing and formatting can be configured in the fluent API or JSON:
 
 ```csharp

@@ -88,14 +88,14 @@ public class ReportingTests
 
         Assert.Contains("<strong>JSON payload</strong>", details);
         Assert.Contains("data-payload-format=\"JSON\"", details);
-        Assert.Contains("&quot;orderId&quot;: 42", details);
+        Assert.Contains("<span class=\"json-key\">&quot;orderId&quot;</span>: <span class=\"json-number\">42</span>", details);
         Assert.Contains("<strong>Response (XML)</strong>", details);
         Assert.Contains("data-payload-format=\"XML\"", details);
-        Assert.Contains("&lt;response&gt;", details);
-        Assert.Contains("&quot;success&quot;: true", details);
+        Assert.Contains("<span class=\"xml-tag\">&lt;response&gt;</span>", details);
+        Assert.Contains("<span class=\"json-key\">&quot;success&quot;</span>: <span class=\"json-boolean\">true</span>", details);
         Assert.Contains("<strong>Explicit XML (XML)</strong>", details);
         Assert.Contains("<strong>Plain response (Text)</strong>", details);
-        Assert.Contains("<pre>accepted</pre>", details);
+        Assert.Contains("<pre><code>accepted</code></pre>", details);
     }
 
     [Fact]
@@ -324,8 +324,8 @@ public class ReportingTests
             var stepStart = details.IndexOf("<details class=\"step-block Passed\"", StringComparison.Ordinal);
             var stepEnd = details.IndexOf("</details>", stepStart, StringComparison.Ordinal);
             var stepHtml = details[stepStart..stepEnd];
-
-            Assert.Contains("<div class=\"log-json\" data-payload-format=\"JSON\"><strong>Request payload</strong><pre>{\n  &quot;amount&quot;: 42\n}</pre></div>", stepHtml);
+            Assert.Contains("<div class=\"log-json\" data-payload-format=\"JSON\"><strong>Request payload</strong><pre><code>{", stepHtml);
+            Assert.Contains("<span class=\"json-key\">&quot;amount&quot;</span>: <span class=\"json-number\">42</span>", stepHtml);
             Assert.Contains("data:image/png;base64,AQID", stepHtml);
             Assert.Contains("white-space:pre-wrap", html);
             Assert.DoesNotContain("<details class=\"log-json\"", stepHtml);

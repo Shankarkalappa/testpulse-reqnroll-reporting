@@ -13,6 +13,12 @@ public sealed class HtmlReportGenerator
     private static readonly Regex FormattingTokens = new(
         @"\*\*(?<bold>.+?)\*\*|\*(?<italic>[^*]+?)\*|\[color=(?<color>#[0-9a-fA-F]{6})\](?<colored>.+?)\[/color\]",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    private static readonly Regex JsonTokens = new(
+        @"(?<string>""(?:\\.|[^""\\])*"")(?<colon>\s*:)?|(?<literal>-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)|(?<punct>[{}\[\],:])",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    private static readonly Regex XmlTokens = new(
+        @"<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?.*?\?>|</?[A-Za-z_][A-Za-z0-9_.:-]*(?:\s+[^<>]*?)?/?>|&(?:#\d+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.Singleline);
 
     public string Generate(ExecutionReport report)
     {
@@ -48,12 +54,13 @@ public sealed class HtmlReportGenerator
         }
         html.AppendLine("</div></header>");
 
-        AppendReportNavigation(html);
+        AppendReportNavigation(html, configuration.EnableAnalytics);
         html.AppendLine("<main class=\"page\">");
         AppendOverview(html, report, scenarios, scenariosByFeature, counts);
         AppendFeaturesView(html, scenarios);
         AppendResults(html, report, scenarios, counts);
-        AppendAnalytics(html, report, scenarios, steps, counts, stepCounts, featureCounts);
+        if (configuration.EnableAnalytics)
+            AppendAnalytics(html, report, scenarios, steps, counts, stepCounts, featureCounts);
         AppendPropertiesView(html, report);
 
         html.Append("<footer class=\"footer\">").Append(E(configuration.Branding.FooterText))
@@ -67,13 +74,14 @@ public sealed class HtmlReportGenerator
         return html.ToString();
     }
 
-    private static void AppendReportNavigation(StringBuilder html)
+    private static void AppendReportNavigation(StringBuilder html, bool includeAnalytics)
     {
         html.AppendLine("<nav class=\"report-tabs\" aria-label=\"Report sections\" role=\"tablist\">");
         AppendReportTab(html, "overview", "Overview", true);
         AppendReportTab(html, "features", "Features");
         AppendReportTab(html, "scenarios", "Scenarios");
-        AppendReportTab(html, "analytics", "Analytics");
+        if (includeAnalytics)
+            AppendReportTab(html, "analytics", "Analytics");
         AppendReportTab(html, "properties", "Properties");
         html.AppendLine("</nav>");
     }
@@ -141,11 +149,14 @@ public sealed class HtmlReportGenerator
         html.AppendLine("</aside>");
         html.AppendLine("<div class=\"sidebar-resizer\" id=\"sidebarResizer\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-label=\"Resize feature tree\" aria-controls=\"featureTree\" aria-valuemin=\"280\" aria-valuenow=\"480\" onpointerdown=\"startSidebarResize(event)\" onkeydown=\"resizeSidebarByKeyboard(event)\"></div>");
         html.AppendLine("<section class=\"overview-detail\" aria-live=\"polite\">");
-        html.AppendLine("<div class=\"overview-analytics\" id=\"overview-analytics\"><h2>Analytics</h2>");
-        AppendDonutCard(html, "Scenarios", counts, scenarios.Length);
-        html.Append("<p class=\"overview-hint\">Select a scenario to inspect its steps, timing, logs, attachments, and errors.</p>")
-            .Append("<p class=\"overview-run-time\"><span>Run duration</span><strong>")
-            .Append(E(FormatDuration(report.Run.Duration))).Append("</strong></p></div>");
+        if (report.Configuration.EnableAnalytics)
+        {
+            html.AppendLine("<div class=\"overview-analytics\" id=\"overview-analytics\"><h2>Analytics</h2>");
+            AppendDonutCard(html, "Scenarios", counts, scenarios.Length);
+            html.Append("<p class=\"overview-hint\">Select a scenario to inspect its steps, timing, logs, attachments, and errors.</p>")
+                .Append("<p class=\"overview-run-time\"><span>Run duration</span><strong>")
+                .Append(E(FormatDuration(report.Run.Duration))).Append("</strong></p></div>");
+        }
         html.AppendLine("<div id=\"scenarioDetailHost\"></div>");
 
         var outlineGroupIds = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -698,10 +709,58 @@ public sealed class HtmlReportGenerator
         html.Append("</span><span class=\"log-content\">");
         if (log.JsonPayload is not null)
             html.Append("<div class=\"log-json\" data-payload-format=\"").Append(E(log.PayloadFormat ?? "JSON"))
-                .Append("\"><strong>").Append(E(log.Message)).Append("</strong><pre>").Append(E(log.JsonPayload)).Append("</pre></div>");
+                .Append("\"><strong>").Append(E(log.Message)).Append("</strong><pre><code>");
+        if (log.JsonPayload is not null)
+        {
+            AppendHighlightedPayload(html, log.JsonPayload, log.PayloadFormat ?? "JSON");
+            html.AppendLine("</code></pre></div>");
+        }
         else
             html.Append(configuration.EnableFormattedLogMessages && log.Formatted ? FormatMessage(log.Message) : E(log.Message));
         html.AppendLine("</span></div>");
+    }
+
+    private static void AppendHighlightedPayload(StringBuilder html, string content, string? format)
+    {
+        var tokens = string.Equals(format, "JSON", StringComparison.OrdinalIgnoreCase)
+            ? JsonTokens
+            : string.Equals(format, "XML", StringComparison.OrdinalIgnoreCase) ? XmlTokens : null;
+        if (tokens is null)
+        {
+            html.Append(E(content));
+            return;
+        }
+
+        var position = 0;
+        foreach (Match match in tokens.Matches(content))
+        {
+            html.Append(E(content[position..match.Index]));
+            if (string.Equals(format, "JSON", StringComparison.OrdinalIgnoreCase))
+            {
+                var token = match.Groups["string"];
+                if (token.Success)
+                {
+                    var className = match.Groups["colon"].Success ? "json-key" : "json-string";
+                    html.Append("<span class=\"").Append(className).Append("\">").Append(E(token.Value)).Append("</span>");
+                    if (match.Groups["colon"].Success) html.Append(E(match.Groups["colon"].Value));
+                }
+                else if (match.Groups["literal"].Success)
+                {
+                    var value = match.Groups["literal"].Value;
+                    var className = value is "true" or "false" ? "json-boolean" : value == "null" ? "json-null" : "json-number";
+                    html.Append("<span class=\"").Append(className).Append("\">").Append(E(value)).Append("</span>");
+                }
+                else html.Append(E(match.Value));
+            }
+            else
+            {
+                var isEntity = match.Value.StartsWith('&');
+                html.Append("<span class=\"").Append(isEntity ? "xml-entity" : "xml-tag")
+                    .Append("\">").Append(E(match.Value)).Append("</span>");
+            }
+            position = match.Index + match.Length;
+        }
+        html.Append(E(content[position..]));
     }
 
     private static string FormatMessage(string value)
@@ -896,6 +955,7 @@ public sealed class HtmlReportGenerator
         html.AppendLine("body[data-theme='dark'] .tree-scenario,body[data-theme='dark'] .tree-feature>summary,body[data-theme='dark'] .tree-outline>summary,body[data-theme='dark'] .tree-folder-group>summary,body[data-theme='dark'] .tree-project-heading,body[data-theme='dark'] .scenario-heading strong,body[data-theme='dark'] .summary-card strong,body[data-theme='dark'] .summary-card .summary-label,body[data-theme='dark'] .overview-sidebar-heading h2,body[data-theme='dark'] .overview-detail h2,body[data-theme='dark'] .report-view>h1,body[data-theme='dark'] .selected-scenario-heading h2,body[data-theme='dark'] .gherkin-heading,body[data-theme='dark'] .rule-heading,body[data-theme='dark'] th,body[data-theme='dark'] td,body[data-theme='dark'] .time-grid b{color:#e2e8f0}");
         html.AppendLine("body[data-theme='dark'] .tree-scenario:hover,body[data-theme='dark'] .tree-scenario.selected,body[data-theme='dark'] .tree-feature.selected>summary,body[data-theme='dark'] .tree-filter.active,body[data-theme='dark'] .tree-action:hover,body[data-theme='dark'] .clear-filter:hover{background:#263449;color:#f8fafc}");
         html.AppendLine("body[data-theme='dark'] .examples-section,body[data-theme='dark'] .step-error,body[data-theme='dark'] .exception-content{background:#202b3c;color:#e2e8f0;border-color:#475569}");
+        html.AppendLine(".log-json pre code{font:inherit}.json-key{color:#93c5fd}.json-string{color:#86efac}.json-number{color:#fca5a5}.json-boolean{color:#c4b5fd}.json-null{color:#94a3b8}.xml-tag{color:#93c5fd}.xml-entity{color:#fca5a5}");
         html.AppendLine("</style>");
     }
 
@@ -986,7 +1046,7 @@ public sealed class HtmlReportGenerator
               setTreeStatus('');
               document.querySelector('#scenarioDetailHost').replaceChildren();
               document.querySelectorAll('.tree-feature').forEach(feature=>feature.classList.remove('selected'));
-              document.querySelector('#overview-analytics').hidden=false;
+              const analytics=document.querySelector('#overview-analytics');if(analytics)analytics.hidden=false;
               document.querySelectorAll('.tree-scenario').forEach(item=>item.classList.remove('selected'))
             }
             function renderScenarioIds(ids){
@@ -1025,7 +1085,7 @@ public sealed class HtmlReportGenerator
               if(!ids.length)return;
               renderScenarioPages(ids);
               document.querySelectorAll('.tree-feature').forEach(group=>group.classList.toggle('selected',group===feature));
-              document.querySelector('#overview-analytics').hidden=true;
+              const analytics=document.querySelector('#overview-analytics');if(analytics)analytics.hidden=true;
               document.querySelectorAll('.tree-scenario').forEach(item=>item.classList.remove('selected'));
               document.querySelector('.overview-detail').scrollTop=0;
               showView('overview')
@@ -1038,7 +1098,7 @@ public sealed class HtmlReportGenerator
               if(!ids.length)return;
               renderScenarioPages(ids);
               document.querySelectorAll('.tree-feature').forEach(feature=>feature.classList.remove('selected'));
-              document.querySelector('#overview-analytics').hidden=true;
+              const analytics=document.querySelector('#overview-analytics');if(analytics)analytics.hidden=true;
               document.querySelectorAll('.tree-scenario').forEach(item=>item.classList.remove('selected'));
               document.querySelector('.overview-detail').scrollTop=0;
               showView('overview')
@@ -1048,7 +1108,7 @@ public sealed class HtmlReportGenerator
               if(!data)return;
               renderScenarioIds([id]);
               document.querySelectorAll('.tree-feature').forEach(feature=>feature.classList.remove('selected'));
-              document.querySelector('#overview-analytics').hidden=true;
+              const analytics=document.querySelector('#overview-analytics');if(analytics)analytics.hidden=true;
               document.querySelectorAll('.tree-scenario').forEach(item=>item.classList.toggle('selected',item.dataset.scenarioId===id));
               document.querySelector('.overview-detail').scrollTop=0;
               showView('overview')

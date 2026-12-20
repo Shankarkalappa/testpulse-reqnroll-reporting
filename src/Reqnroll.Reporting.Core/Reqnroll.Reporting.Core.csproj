@@ -3,12 +3,14 @@
   <PropertyGroup>
     <PackageId>TestPulse.Reqnroll.Reporting.Core</PackageId>
     <Description>Core models and services for TestPulse Reqnroll Reporting.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
   </ItemGroup>
 
