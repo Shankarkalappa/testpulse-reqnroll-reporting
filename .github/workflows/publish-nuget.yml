@@ -48,6 +48,9 @@ jobs:
       - name: Publish packages
         shell: bash
         run: |
-          for package in artifacts/packages/TestPulse.Reqnroll.Reporting*.nupkg; do
-            dotnet nuget push "$package" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+          for package in \
+            artifacts/packages/TestPulse.Reqnroll.Reporting.Core.*.nupkg \
+            artifacts/packages/TestPulse.Reqnroll.Reporting.Html.*.nupkg \
+            artifacts/packages/TestPulse.Reqnroll.Reporting.*.nupkg; do
+            dotnet nuget push "$package" --skip-duplicate --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
           done
