@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TestPulse.Reqnroll.Reporting.Analytics/TestPulse.Reqnroll.Reporting.Analytics.csproj" />
+    <Project Path="src/TestPulse.Reqnroll.Reporting.Core/TestPulse.Reqnroll.Reporting.Core.csproj" />
+    <Project Path="src/TestPulse.Reqnroll.Reporting.Html/TestPulse.Reqnroll.Reporting.Html.csproj" />
+    <Project Path="src/TestPulse.Reqnroll.Reporting/TestPulse.Reqnroll.Reporting.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TestPulse.Reqnroll.Reporting.IntegrationTests/TestPulse.Reqnroll.Reporting.IntegrationTests.csproj" />
+    <Project Path="tests/TestPulse.Reqnroll.Reporting.MsTest.Sample/TestPulse.Reqnroll.Reporting.MsTest.Sample.csproj" />
+    <Project Path="tests/TestPulse.Reqnroll.Reporting.NUnit.Sample/TestPulse.Reqnroll.Reporting.NUnit.Sample.csproj" />
+    <Project Path="tests/TestPulse.Reqnroll.Reporting.ParallelTests/TestPulse.Reqnroll.Reporting.ParallelTests.csproj" />
+    <Project Path="tests/TestPulse.Reqnroll.Reporting.UnitTests/TestPulse.Reqnroll.Reporting.UnitTests.csproj" />
+  </Folder>
+</Solution>

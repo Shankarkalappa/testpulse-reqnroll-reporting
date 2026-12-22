@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>TestPulse.Reqnroll.Reporting</PackageId>
+    <AssemblyName>TestPulse.Reqnroll.Reporting</AssemblyName>
+    <Version>1.0.4</Version>
+    <Description>Interactive HTML and JSON reporting for Reqnroll BDD test runs.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <NuspecFile>TestPulse.Reqnroll.Reporting.nuspec</NuspecFile>
+    <NuspecBasePath>$(MSBuildProjectDirectory)</NuspecBasePath>
+    <NuspecProperties>version=$(PackageVersion);configuration=$(Configuration)</NuspecProperties>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageReference Include="Reqnroll" Version="3.3.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TestPulse.Reqnroll.Reporting.Core\TestPulse.Reqnroll.Reporting.Core.csproj">
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
+    <ProjectReference Include="..\TestPulse.Reqnroll.Reporting.Html\TestPulse.Reqnroll.Reporting.Html.csproj">
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
+  </ItemGroup>
+
+</Project>

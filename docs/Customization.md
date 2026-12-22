@@ -2,7 +2,7 @@
 
 Set report title, report name, environment values, theme, accent color, footer text, company name, and logo path through configuration. The report title is displayed on a configurable colored badge in the header.
 
-Choose the initial theme with `WithTheme("Light")` or `WithTheme("Dark")`. The generated report also includes a theme toggle, so readers can switch themes without rebuilding the report. `BrandingConfiguration` exposes title badge colors, the base/title/step-keyword font sizes, and per-keyword `GivenColor`, `WhenColor`, `ThenColor`, `AndColor`, and `OtherKeywordColor`. Colors must be `#RRGGBB`; invalid values use the built-in fallback. Font sizes are bounded to readable ranges when rendered.
+Choose the initial theme with `WithTheme(ReportTheme.Light)` or `WithTheme(ReportTheme.Dark)`. The generated report also includes a theme toggle, so readers can switch themes without rebuilding the report. `BrandingConfiguration` exposes light and dark palettes, status colors, step and scenario border colors and spacing, title badge colors, the base/title/step-keyword font sizes, and per-keyword `GivenColor`, `WhenColor`, `ThenColor`, `AndColor`, and `OtherKeywordColor`. Colors must be `#RRGGBB`; invalid values use the built-in fallback. Font sizes and spacing are bounded to readable ranges when rendered.
 
 ```csharp
 var configuration = ReportingConfiguration.Create().WithTheme("Light");
@@ -14,7 +14,9 @@ configuration.Branding.BaseFontSizePx = 15;
 configuration.Branding.ReportTitleFontSizePx = 24;
 ```
 
-Logo paths are resolved from the configured report environment. Base64 logos can be supplied by setting the branding logo path to a `data:image/...;base64,...` value.
+Set `LogoPath` to a local image file. If the file exists, its contents are embedded into the standalone HTML report.
+
+Use `WithReportSubtitle`, `WithProjectName`, and `WithExecutionName` for header metadata. `Branding.FooterText` and `Branding.CopyrightText` configure the footer. `ShowHeaderMetadata`, `ShowFooter`, `ShowStepTimestamps`, `ShowLogs`, `ShowAttachments`, `ShowOverview`, `ShowFeatures`, `ShowScenarios`, `EnableAnalytics`, and `ShowProperties` control report display options. These values are also available in the `ReqnrollReporting` section of `appsettings.json`.
 
 Enable `EnableFormattedLogMessages` to allow `Reporting.LogFormatted` to render `**bold**`, `*italic*`, and `[color=#RRGGBB]colored[/color]` fragments. User text is escaped and only these limited formatting markers are rendered.
 
