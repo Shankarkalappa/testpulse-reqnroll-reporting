@@ -15,6 +15,16 @@ Reporting.Configure(ReportingConfiguration.Create()
 
 Reports are written after `AfterTestRun`; the HTML file is standalone and offline-safe, and the JSON report uses the same base name.
 
+This setup is for tests executed by Reqnroll. The package hooks are in an external binding assembly, so add this minimal `reqnroll.json` at the root of the Reqnroll test project to enable automatic hook discovery. The schema entry is optional:
+
+```json
+{
+  "bindingAssemblies": [
+    { "assembly": "TestPulse.Reqnroll.Reporting" }
+  ]
+}
+```
+
 The report opens on an Overview with keyword search, status filters, and a `Features` tree. Feature folder metadata is used to nest folders; Collapse All keeps the `Features` root open so its top-level entries remain visible. Set `Environment.TestSuite` to show the project name above the tree (it defaults to the report title). Selecting a feature displays all its scenarios in the detail pane, separated by divider lines; selecting an individual scenario shows only that scenario. Opening a feature expands its nested scenario-outline groups and scenario titles; selecting an outline shows all its example scenarios in the detail pane. Drag the divider to resize the sidebar; keyboard users can focus it and use the arrow keys. Select a scenario to inspect its feature tags and description, Rule tags and title when present, scenario tags and title, steps, timing, logs, attachments, errors, and aligned, pipe-formatted Examples table. The top navigation provides Overview, Features, Scenarios, Analytics, and Properties; environment details are shown in Properties.
 
 Each Scenario Outline Examples row is recorded as its own scenario execution, with the row values shown in an Examples table and substituted into the step text. This keeps status, timings, errors, and logs specific to each row. Use `MaskSensitiveValues` keyed by Examples column name to redact sensitive values from the report. Scenario card grouping in the Scenarios view can be disabled with `WithFeatureGrouping(false)`; the Overview tree always reflects the feature hierarchy.
@@ -50,7 +60,7 @@ The output directory is relative to the test process working directory unless an
 
 ## Plain unit tests
 
-Plain test methods can add entries to the same report by opening a scope. Logs, payloads, and attachments written inside the scope are associated with that test. Mark failures explicitly when catching an exception. In a test project without a Reqnroll run, call `WriteReportAsync` once after all tests finish:
+Ordinary NUnit, MSTest, xUnit, and TUnit tests can use the same package without starting Reqnroll. Configure reporting once in the test runner's suite or assembly setup, open a `Reporting.BeginTest` scope for each test, and call `WriteReportAsync` once from suite/assembly teardown. No `reqnroll.json` is needed for this path. Logs, payloads, and attachments written inside a scope are associated with that test. Mark failures explicitly when catching an exception:
 
 ```csharp
 using TestPulse.Reqnroll.Reporting;
@@ -77,6 +87,8 @@ using (var test = Reporting.BeginTest("Valid login", suiteName: "Authentication"
 
 await Reporting.WriteReportAsync();
 ```
+
+The code above shows the per-test scope and explicit report write. For an NUnit project, place `Reporting.Configure` in `[OneTimeSetUp]` and `Reporting.WriteReportAsync` in `[OneTimeTearDown]`, as shown in the README's complete NUnit example. Adapt those lifecycle points to the equivalent setup and cleanup hooks in the other test frameworks.
 
 For mixed Reqnroll and plain tests in one Reqnroll test run, use `BeginTest` for plain test methods and let the built-in Reqnroll `AfterTestRun` hook write the combined report.
 

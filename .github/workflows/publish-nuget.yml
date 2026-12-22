@@ -6,7 +6,7 @@ on:
       version:
         description: NuGet package version to publish
         required: true
-        default: 1.0.3
+        default: 1.0.4
         type: string
   push:
     tags:
@@ -33,7 +33,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Test solution
-        run: dotnet test Reqnroll.Reporting.sln --configuration Release
+        run: dotnet test TestPulse.Reqnroll.Reporting.sln --configuration Release
 
       - name: Pack publishable packages
         shell: bash
@@ -44,7 +44,7 @@ jobs:
             version="${{ inputs.version }}"
           fi
           mkdir -p artifacts/packages
-          dotnet pack src/Reqnroll.Reporting/Reqnroll.Reporting.csproj --configuration Release --no-restore --output artifacts/packages -p:PackageVersion="$version"
+          dotnet pack src/TestPulse.Reqnroll.Reporting/TestPulse.Reqnroll.Reporting.csproj --configuration Release --no-restore --output artifacts/packages -p:PackageVersion="$version"
 
       - name: Authenticate with NuGet trusted publishing
         uses: NuGet/login@v1

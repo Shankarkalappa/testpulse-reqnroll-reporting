@@ -23,7 +23,7 @@ Email sharing adds a prefilled `mailto:` link. It cannot attach the current file
 `Branding.Theme` selects the initial `Light` or `Dark` theme. Readers can also switch themes using the button in the generated report. The title badge, Gherkin keyword colors, accent color, and font sizes are configurable:
 
 ```csharp
-var configuration = ReportingConfiguration.Create().WithTheme("Dark");
+var configuration = ReportingConfiguration.Create().WithTheme(ReportTheme.Dark);
 configuration.Branding.ReportTitleBackgroundColor = "#1E3A8A";
 configuration.Branding.ReportTitleTextColor = "#FFFFFF";
 configuration.Branding.GivenColor = "#60A5FA";
@@ -36,3 +36,5 @@ configuration.Branding.StepKeywordFontSizePx = 15;
 ```
 
 In `appsettings.json`, these values belong under `ReqnrollReporting.Branding`. Colors must be `#RRGGBB`; invalid colors fall back to defaults. Rendered font sizes are clamped to readable ranges.
+
+Header metadata and footer text use `ReportSubtitle`, `ProjectName`, `ExecutionName`, `Environment`, `BuildNumber`, `Branding.CompanyName`, `Branding.LogoPath`, `Branding.FooterText`, and `Branding.CopyrightText`. Set `ShowHeaderMetadata`, `ShowFooter`, `ShowOverview`, `ShowFeatures`, `ShowScenarios`, `EnableAnalytics`, or `ShowProperties` to control visible report sections. `ShowStepTimestamps`, `ShowLogs`, and `ShowAttachments` control scenario detail content.
